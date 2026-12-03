@@ -1032,12 +1032,14 @@ body::before {
     0
   );
   background: url("Elegant%20White%20Floral%20Wedding%20Invitation%20Logo.webp") center / contain no-repeat;
-  transition: opacity .6s cubic-bezier(.4, 0, .2, 1);
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .24));
+  transition: opacity .6s cubic-bezier(.4, 0, .2, 1), filter .6s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
 }
 
 body.logo-scrolled::before {
   opacity: 0;
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0));
 }
 
 body.logo-transition::before {
@@ -1693,20 +1695,12 @@ function myFunction() {
       body.classList.add("logo-transition");
     }
 
-    var lastScrollY = window.scrollY;
     function updateLogoVisibility() {
-      var currentScrollY = window.scrollY;
-      var scrollDelta = currentScrollY - lastScrollY;
-      if (currentScrollY <= 40 || scrollDelta < -2) {
-        body.classList.remove("logo-scrolled");
-      } else if (scrollDelta > 2) {
-        body.classList.add("logo-scrolled");
-      }
-      lastScrollY = currentScrollY;
+      body.classList.toggle("logo-scrolled", window.scrollY > 40);
     }
 
     window.addEventListener("scroll", updateLogoVisibility, { passive: true });
-    body.classList.toggle("logo-scrolled", lastScrollY > 40);
+    updateLogoVisibility();
 
     if (!overlay) {
       transitionLogo();
