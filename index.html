@@ -1017,26 +1017,23 @@ body {
 body::before {
   --logo-start-width: min(42vw, 260px);
   --logo-target-width: min(30vw, 180px);
-  --logo-viewport-height: 100vh;
   content: "";
   position: fixed;
-  top: 0;
-  left: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  left: clamp(16px, 3vw, 36px);
   z-index: 2147483647;
   width: var(--logo-start-width);
   aspect-ratio: 3 / 4;
   opacity: 1;
   transform-origin: bottom left;
-  transform: translate(calc(50vw - 50%), calc(50vh - 50%));
+  transform: translate3d(
+    calc(50vw - 50% - clamp(16px, 3vw, 36px)),
+    calc(-50vh + env(safe-area-inset-bottom, 0px) + 12px + 50%),
+    0
+  );
   background: url("Elegant%20White%20Floral%20Wedding%20Invitation%20Logo.webp") center / contain no-repeat;
   transition: opacity .6s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
-}
-
-@supports (height: 100dvh) {
-  body::before {
-    --logo-viewport-height: 100dvh;
-  }
 }
 
 body.logo-scrolled::before {
@@ -1047,23 +1044,18 @@ body.logo-transition::before {
   animation: floral-logo-to-home 2s cubic-bezier(.25, .1, .25, 1) forwards;
 }
 
-body.logo-positioned::before {
-  top: auto;
-  bottom: 8px;
-  left: clamp(16px, 3vw, 36px);
-  width: var(--logo-target-width);
-  transform: none;
-  animation: none;
-}
-
 @keyframes floral-logo-to-home {
   0% {
     width: var(--logo-start-width);
-    transform: translate3d(calc(50vw - 50%), calc(50vh - 50%), 0) scale(1);
+    transform: translate3d(
+      calc(50vw - 50% - clamp(16px, 3vw, 36px)),
+      calc(-50vh + env(safe-area-inset-bottom, 0px) + 12px + 50%),
+      0
+    );
   }
   100% {
     width: var(--logo-target-width);
-    transform: translate3d(clamp(16px, 3vw, 36px), calc(var(--logo-viewport-height) - 100% - 8px), 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1701,18 +1693,20 @@ function myFunction() {
       body.classList.add("logo-transition");
     }
 
-    body.addEventListener("animationend", function (event) {
-      if (event.pseudoElement === "::before" && event.animationName === "floral-logo-to-home") {
-        body.classList.add("logo-positioned");
-      }
-    });
-
+    var lastScrollY = window.scrollY;
     function updateLogoVisibility() {
-      body.classList.toggle("logo-scrolled", window.scrollY > 40);
+      var currentScrollY = window.scrollY;
+      var scrollDelta = currentScrollY - lastScrollY;
+      if (currentScrollY <= 40 || scrollDelta < -2) {
+        body.classList.remove("logo-scrolled");
+      } else if (scrollDelta > 2) {
+        body.classList.add("logo-scrolled");
+      }
+      lastScrollY = currentScrollY;
     }
 
     window.addEventListener("scroll", updateLogoVisibility, { passive: true });
-    updateLogoVisibility();
+    body.classList.toggle("logo-scrolled", lastScrollY > 40);
 
     if (!overlay) {
       transitionLogo();
